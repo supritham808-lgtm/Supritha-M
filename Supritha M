@@ -1,0 +1,53 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    size_t capacity = 4;
+    size_t count = 0;
+    float *readings = (float *)calloc(capacity, sizeof(float));
+    float *input_buf = (float *)malloc(sizeof(float));
+
+    if (readings == NULL || input_buf == NULL) {
+        free(readings);
+        free(input_buf);
+        return 1;
+    }
+
+    while (scanf("%f", input_buf) == 1 && *input_buf >= 0.0f) {
+        if (count == capacity) {
+            size_t new_capacity = capacity * 2;
+            float *temp = (float *)realloc(readings, new_capacity * sizeof(float));
+            if (temp == NULL) {
+                free(readings);
+                free(input_buf);
+                return 1;
+            }
+            readings = temp;
+            capacity = new_capacity;
+        }
+        readings[count++] = *input_buf;
+    }
+
+    for (size_t i = 0; i < count; i++) {
+        printf("Reading %zu: %.2f%%\n", i + 1, readings[i]);
+    }
+
+    free(input_buf);
+    free(readings);
+    return 0;
+}
+
+input
+25.5
+30.0
+42.75
+50.5
+60.0
+-1
+
+output
+Reading 1: 25.50%
+Reading 2: 30.00%
+Reading 3: 42.75%
+Reading 4: 50.50%
+Reading 5: 60.00%
